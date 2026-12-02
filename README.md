@@ -4,9 +4,9 @@ Simple purpose build automation script, that 1. Triggers monthly report export. 
 
 ### Prerequisities
 
-  - Fill .env file
+  - Install [Python](https://www.python.org/)
 
-  - Install Python
+  - Fill .env file
 
 **To run:**
 

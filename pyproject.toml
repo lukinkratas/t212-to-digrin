@@ -1,11 +1,10 @@
 [project]
 name = "t212-to-digrin"
 version = "0.1.1"
-description = "Custom automation script for Trading 212 portfolio analytics in Digrin."
+description = "Simple purpose build automation script, that 1. Triggers monthly report export. 2. Downloads raw T212 CSV report and transforms it into digrin. 3. Both CSVs are uploaded to AWS S3 and digrin CSV is stored locally."
 readme = "README.md"
 requires-python = ">=3.10"
 dependencies = [
-    "boto3>=1.37.18",
     "pandas>=2.2.3",
     "python-dotenv>=1.2.3",
     "requests>=2.32.3",
@@ -59,6 +58,3 @@ strict = true
 explicit_package_bases = true
 ignore_missing_imports = true
 disable_error_code = ["no-any-return", "union-attr", "misc"]
-
-[tool.pytest.ini_options]
-addopts = ["-vv", "-p", "no:warnings", "--cov=t212_to_digrin", "--cov-report=term-missing", "--cov-branch"]

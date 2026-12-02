@@ -2,19 +2,16 @@ import logging
 import os
 import time
 from datetime import date
-from io import BytesIO
 from pathlib import Path
 from typing import Any
 
-import boto3
 import pandas as pd
 import requests
 from dateutil.relativedelta import relativedelta
 from dotenv import load_dotenv
 
-from src.aws import s3_upload_file
 from src.t212 import Client as T212Client
-from src.utils import decode_csv, encode_df, log_func
+from src.utils import decode_csv, log_func
 
 load_dotenv()
 
@@ -26,18 +23,8 @@ BUCKET = "t212-to-digrin"
 NRETRIES = 5
 EXPORTS_DIR = "exports"
 
-aws_access_key_id = os.getenv("AWS_ACCESS_KEY_ID")
-aws_secret_access_key = os.getenv("AWS_SECRET_ACCESS_KEY")
-
 t212_client = T212Client(
     api_key_id=os.environ["T212_API_KEY"], secret_key=os.environ["T212_SECRET_KEY"]
-)
-
-s3_client = boto3.client(
-    "s3",
-    aws_access_key_id=aws_access_key_id,
-    aws_secret_access_key=aws_secret_access_key,
-    region_name="eu-central-1",
 )
 
 
@@ -177,14 +164,6 @@ def main() -> None:
     t212_csv_encoded = download_report(download_link)
     filename = f"{year}-{month:02d}_{report_id}.csv"
 
-    s3_upload_file(
-        s3_client,
-        fileobj=BytesIO(t212_csv_encoded),
-        bucket=BUCKET,
-        key=f"t212/{filename}",
-    )
-    logger.debug("T212 CSV downloaded and uploaded to S3.")
-
     t212_df = decode_csv(t212_csv_encoded)
     digrin_df = transform_df(t212_df)
     print("digrin DF:")
@@ -204,17 +183,6 @@ def main() -> None:
             ]
         ]
     )
-    digrin_csv_encoded = encode_df(digrin_df)
-
-    if aws_access_key_id and aws_secret_access_key:
-        s3_upload_file(
-            s3_client,
-            fileobj=BytesIO(digrin_csv_encoded),
-            bucket=BUCKET,
-            key=f"digrin/{filename}",
-        )
-        logger.debug("Digrin CSV transformed and uploaded to S3.")
-
     digrin_df.to_csv(Path(EXPORTS_DIR) / filename, index=False)
     logger.info("Digrin CSV stored locally.")
 
