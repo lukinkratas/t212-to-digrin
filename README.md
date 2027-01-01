@@ -1,6 +1,8 @@
 # T212 to Digrin
 
-Simple purpose build automation script, that 1. Triggers monthly report export. 2. Downloads raw T212 CSV report and transforms it into digrin. 3. Both CSVs are uploaded to AWS S3 and digrin CSV is stored locally.
+![Python](https://img.shields.io/badge/Python-3776AB?style=for-the-badge&logo=python&logoColor=white)
+
+Script, that 1. Triggers monthly report export from T212 via API. 2. Transforms T212 CSV report into CSV, that is accepted by digrin and stores it locally in exports/ folder.
 
 ### Prerequisities
 

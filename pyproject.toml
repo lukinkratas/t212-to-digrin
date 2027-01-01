@@ -1,8 +1,6 @@
 [project]
 name = "t212-to-digrin"
 version = "0.1.1"
-description = "Simple purpose build automation script, that 1. Triggers monthly report export. 2. Downloads raw T212 CSV report and transforms it into digrin. 3. Both CSVs are uploaded to AWS S3 and digrin CSV is stored locally."
-readme = "README.md"
 requires-python = ">=3.10"
 dependencies = [
     "pandas>=2.2.3",
