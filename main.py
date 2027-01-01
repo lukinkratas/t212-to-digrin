@@ -19,7 +19,6 @@ logging.basicConfig(format="%(asctime)s | %(levelname)-8s | %(name)-19s | %(mess
 logger = logging.getLogger(__name__)
 logger.setLevel(logging.DEBUG)
 
-BUCKET = "t212-to-digrin"
 NRETRIES = 5
 EXPORTS_DIR = "exports"
 
@@ -39,15 +38,17 @@ def get_params() -> tuple[int, int]:
     print(f'Or confirm default "{prev_month_str}" by ENTER.')
     inp = input().strip() or prev_month_str
     year_str, month_str = inp.split("-")
+    logger.debug(f"{year_str=}, {month_str=}")
 
     return int(year_str), int(month_str)
 
 
 @log_func(logger.info)
-def request_report(year: int, month: int) -> str:
+def request_report(year: int, month: int) -> int:
     """Call T212 create export endpoint."""
     from_dt = date(year, month, 1)
-    to_dt = date(year, month + 1, 1) - relativedelta(days=-1)
+    to_dt = from_dt + relativedelta(months=1, days=-1)
+    logger.debug(f"{from_dt=}, {to_dt=}")
 
     from_str = f"{from_dt.strftime('%Y-%m-%d')}T00:00:00.000Z"
     to_str = f"{to_dt.strftime('%Y-%m-%d')}T23:59:59.999Z"
@@ -61,7 +62,7 @@ def request_report(year: int, month: int) -> str:
 
 
 @log_func(logger.info)
-def poll_report(report_id: str) -> dict[str, Any]:
+def poll_report(report_id: int) -> dict[str, Any]:
     """Call T212 list exports endpoint to get created export."""
     msg = "Attempt no. {idx}/{total} {status}."
     pause_sec = 30
@@ -77,7 +78,7 @@ def poll_report(report_id: str) -> dict[str, Any]:
             time.sleep(pause_sec)  # limit 1 call per 1min
             continue
 
-        logger.debug(msg.format(idx=idx, total=NRETRIES, status="succeeded"))
+        logger.debug(msg.format(idx=idx + 1, total=NRETRIES, status="succeeded"))
 
         # filter report by report_id
         filtered_reports = [r for r in reports if r["reportId"] == report_id]
@@ -183,8 +184,9 @@ def main() -> None:
             ]
         ]
     )
-    digrin_df.to_csv(Path(EXPORTS_DIR) / filename, index=False)
-    logger.info("Digrin CSV stored locally.")
+    report_path = Path(EXPORTS_DIR) / filename
+    digrin_df.to_csv(report_path, index=False)
+    logger.info(f"Digrin CSV stored locally. {report_path}")
 
 
 if __name__ == "__main__":
